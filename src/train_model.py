@@ -1,4 +1,3 @@
-
 import argparse
 from pathlib import Path
 
@@ -6,7 +5,7 @@ import joblib
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
-from sklearn.metrics import classification_report
+from sklearn.metrics import classification_report, confusion_matrix
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 
@@ -62,9 +61,20 @@ def main():
     print(f"Modelo guardado en: {output_path}")
 
     predictions = model.predict(X_test)
-    print(classification_report(y_test, predictions))
-    print(model.predict(["Alguien entró a mi cuenta sin autorización"]))
+    print("\nInforme de clasificación:")
+    print(classification_report(y_test, predictions, zero_division=0))
+    print("Matriz de confusión:")
+    print(confusion_matrix(y_test, predictions, labels=model.classes_))
+
+    new_message = ["Encontré datos de otros clientes"]
+    category = model.predict(new_message)[0]
+    confidence = model.predict_proba(new_message).max()
+
+    print("\nPredicción de ejemplo:")
+    print("Categoría:", category)
+    print("Score aproximado:", round(confidence, 3))
 
 
 if __name__ == "__main__":
     main()
+
